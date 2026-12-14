@@ -1,0 +1,167 @@
+@import "@orderly.network/ui/dist/styles.css";
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Impulse Armor — Default Crisp Light Theme (White / Alabaster / Royal Cobalt / Warm Amber) */
+:root {
+  --oui-font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* 60% Neutral Canvas: Crisp Off-White & Pure Card Surfaces */
+  --oui-color-base-10: 244 246 250;
+  --oui-color-base-9: 255 255 255;
+  --oui-color-base-8: 255 255 255;
+  --oui-color-base-7: 248 250 252;
+  --oui-color-base-6: 241 245 249;
+  --oui-color-base-5: 226 232 240;
+  --oui-color-base-4: 203 213 225;
+  --oui-color-base-3: 148 163 184;
+  --oui-color-base-2: 100 116 139;
+  --oui-color-base-1: 71 85 105;
+
+  /* 30% Structural Surfaces & Deep Ink Typography */
+  --oui-color-fill: 241 245 249;
+  --oui-color-fill-active: 226 232 240;
+  --oui-color-line: 15 23 42;
+  --oui-color-base-foreground: 15 23 42;
+  --oui-color-secondary: 30 41 59;
+  --oui-color-tertiary: 100 116 139;
+  --oui-color-quaternary: 148 163 184;
+  --oui-color-base-static: 255 255 255;
+  --oui-color-base-static-contrast: 15 23 42;
+
+  /* 10% Accent: Impulse Armor Royal Cobalt (#0B429C) */
+  --oui-color-primary: 11 66 156;
+  --oui-color-primary-light: 29 86 184;
+  --oui-color-primary-darken: 8 50 120;
+  --oui-color-primary-contrast: 255 255 255;
+  --oui-color-link: 11 66 156;
+  --oui-color-link-light: 29 86 184;
+
+  /* Semantic Trading State */
+  --oui-color-success: 21 128 61;
+  --oui-color-success-light: 22 163 74;
+  --oui-color-success-darken: 22 101 52;
+  --oui-color-success-contrast: 255 255 255;
+  --oui-color-trading-profit: 21 128 61;
+  --oui-color-trading-profit-contrast: 255 255 255;
+
+  --oui-color-danger: 220 38 38;
+  --oui-color-danger-light: 239 68 68;
+  --oui-color-danger-darken: 185 28 28;
+  --oui-color-danger-contrast: 255 255 255;
+  --oui-color-trading-loss: 220 38 38;
+  --oui-color-trading-loss-contrast: 255 255 255;
+
+  /* Warm Discipline Amber Accent */
+  --oui-color-warning: 161 98 7;
+  --oui-color-warning-light: 180 83 9;
+  --oui-color-warning-darken: 133 77 14;
+  --oui-color-warning-contrast: 255 255 255;
+
+  /* Gradients aligned to Cobalt Accent */
+  --oui-gradient-primary-start: 11 66 156;
+  --oui-gradient-primary-end: 8 50 120;
+  --oui-gradient-secondary-start: 11 66 156;
+  --oui-gradient-secondary-end: 29 86 184;
+  --oui-gradient-brand-start: 11 66 156;
+  --oui-gradient-brand-end: 29 86 184;
+  --oui-gradient-neutral-start: 255 255 255;
+  --oui-gradient-neutral-end: 248 250 252;
+}
+
+/* Optional Dark Mode (toggled via html.dark) */
+.dark {
+  --oui-color-base-10: 11 15 23;
+  --oui-color-base-9: 14 19 29;
+  --oui-color-base-8: 18 24 36;
+  --oui-color-base-7: 23 31 46;
+  --oui-color-base-6: 27 36 53;
+  --oui-color-base-5: 34 45 66;
+  --oui-color-base-4: 42 55 79;
+  --oui-color-base-3: 51 66 93;
+  --oui-color-base-2: 63 80 110;
+  --oui-color-base-1: 78 96 128;
+
+  --oui-color-fill: 18 24 36;
+  --oui-color-fill-active: 28 38 56;
+  --oui-color-line: 148 163 184;
+  --oui-color-base-foreground: 248 250 252;
+  --oui-color-secondary: 241 245 249;
+  --oui-color-tertiary: 148 163 184;
+  --oui-color-quaternary: 100 116 139;
+  --oui-color-base-static: 255 255 255;
+  --oui-color-base-static-contrast: 0 0 0;
+
+  --oui-color-primary: 37 99 235;
+  --oui-color-primary-light: 59 130 246;
+  --oui-color-primary-darken: 29 78 216;
+  --oui-color-primary-contrast: 255 255 255;
+  --oui-color-link: 96 165 250;
+  --oui-color-link-light: 147 197 253;
+
+  --oui-color-success: 22 163 74;
+  --oui-color-success-light: 34 197 94;
+  --oui-color-success-darken: 21 128 61;
+  --oui-color-success-contrast: 255 255 255;
+  --oui-color-trading-profit: 22 163 74;
+  --oui-color-trading-profit-contrast: 255 255 255;
+
+  --oui-color-danger: 220 38 38;
+  --oui-color-danger-light: 239 68 68;
+  --oui-color-danger-darken: 185 28 28;
+  --oui-color-danger-contrast: 255 255 255;
+  --oui-color-trading-loss: 220 38 38;
+  --oui-color-trading-loss-contrast: 255 255 255;
+
+  --oui-color-warning: 217 119 6;
+  --oui-color-warning-light: 245 158 11;
+  --oui-color-warning-darken: 180 83 9;
+  --oui-color-warning-contrast: 255 255 255;
+
+  --oui-gradient-primary-start: 37 99 235;
+  --oui-gradient-primary-end: 29 78 216;
+  --oui-gradient-secondary-start: 37 99 235;
+  --oui-gradient-secondary-end: 59 130 246;
+  --oui-gradient-brand-start: 37 99 235;
+  --oui-gradient-brand-end: 59 130 246;
+  --oui-gradient-neutral-start: 18 24 36;
+  --oui-gradient-neutral-end: 23 31 46;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: rgb(var(--oui-color-base-10));
+  color: rgb(var(--oui-color-base-foreground));
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono,
+.tabular-nums {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Enforce tabular figures across Orderly orderbook, tables & statistics */
+.oui-trading-orderBook-container,
+.oui-trading-dataList-container,
+.oui-statistic,
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* When built-in Lightweight Charts fallback is active, replace Orderly's NoTradingview notice cleanly */
+[data-builtin-kline="true"] .oui-tradingview-root > div:not([data-orderly-kline-chart="true"]) {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
