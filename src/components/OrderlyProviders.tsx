@@ -1,9 +1,11 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { WalletConnectorProvider } from "@orderly.network/wallet-connector";
 import { OrderlyAppProvider } from "@orderly.network/react-app";
 import type { RouteOption } from "@orderly.network/types";
 import type { DexConfig } from "../config/dexConfig";
 import { DexBrandLogo, DexBrandMark } from "./DexBrandLogo";
+import { impulseArmorPlugin } from "../armor/impulseArmorPlugin";
+import { armorStore } from "../armor/armorStore";
 
 interface OrderlyProvidersProps {
   config: DexConfig;
@@ -31,6 +33,12 @@ export const OrderlyProviders: React.FC<OrderlyProvidersProps> = ({
   children,
 }) => {
   const providerKey = `${config.networkId}::${config.brokerId}`;
+
+  useEffect(() => {
+    armorStore.setIdentity(config.networkId);
+  }, [config.networkId]);
+
+  const plugins = useMemo(() => [impulseArmorPlugin], []);
 
   const appIcons = useMemo(
     () => ({
@@ -63,6 +71,7 @@ export const OrderlyProviders: React.FC<OrderlyProvidersProps> = ({
         chainFilter={EVM_CHAIN_FILTER}
         defaultChain={defaultChain}
         features={{ prediction: false }}
+        plugins={plugins}
         onRouteChange={onRouteChange}
       >
         {children}

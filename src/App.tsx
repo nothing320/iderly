@@ -7,6 +7,7 @@ import { TradingWorkspace } from "./components/TradingWorkspace";
 import { MarketsWorkspace } from "./components/MarketsWorkspace";
 import { PortfolioWorkspace } from "./components/PortfolioWorkspace";
 import { BrokerSetupWorkspace } from "./components/BrokerSetupWorkspace";
+import { ArmorWorkspace } from "./components/ArmorWorkspace";
 import {
   loadActiveSymbol,
   loadDexConfig,
@@ -19,7 +20,7 @@ import {
   type DexThemeMode,
 } from "./config/dexConfig";
 
-const VALID_PREFIXES = ["/trading", "/markets", "/portfolio", "/broker-setup"];
+const VALID_PREFIXES = ["/trading", "/armor", "/markets", "/portfolio", "/broker-setup"];
 
 function resolveInitialRoute(): string {
   if (typeof window === "undefined") return "/trading";
@@ -118,6 +119,11 @@ export default function App() {
         return;
       }
 
+      if (option.href.startsWith("/armor")) {
+        navigate("/armor");
+        return;
+      }
+
       if (option.href.startsWith("/broker-setup")) {
         navigate("/broker-setup");
         return;
@@ -134,6 +140,10 @@ export default function App() {
         name: "Trading",
         href: "/trading",
         activeHrefs: ["/trading", "/perp"],
+      },
+      {
+        name: "Armor",
+        href: "/armor",
       },
       {
         name: "Markets",
@@ -162,6 +172,9 @@ export default function App() {
   );
 
   const renderPage = () => {
+    if (activeRoute.startsWith("/armor")) {
+      return <ArmorWorkspace onNavigate={navigate} />;
+    }
     if (activeRoute.startsWith("/markets")) {
       return <MarketsWorkspace onSymbolChange={handleSymbolChange} />;
     }

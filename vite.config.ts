@@ -61,6 +61,23 @@ export default defineConfig(() => {
       },
     ],
     optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'lucide-react',
+        '@orderly.network/hooks',
+        '@orderly.network/markets',
+        '@orderly.network/portfolio',
+        '@orderly.network/react-app',
+        '@orderly.network/trading',
+        '@orderly.network/types',
+        '@orderly.network/ui',
+        '@orderly.network/ui-scaffold',
+        '@orderly.network/wallet-connector',
+      ],
       rolldownOptions: {
         plugins: [orderlyUiSheetFixPlugin()],
       },
