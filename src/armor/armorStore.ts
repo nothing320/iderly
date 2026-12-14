@@ -6,6 +6,11 @@ export interface ArmorRulesConfig {
     enabled: boolean;
     limit: number;
   };
+  maxLotSize: {
+    enabled: boolean;
+    maxLot: number;
+    locked: boolean;
+  };
   maxLeverage: {
     enabled: boolean;
     max: number;
@@ -81,6 +86,7 @@ export interface ArmorOrderContext {
 export interface ArmorRuleCheck {
   id:
     | "maxDailyTrades"
+    | "maxLotSize"
     | "maxLeverage"
     | "requireStopLoss"
     | "maxRiskPerTradePct"
@@ -135,6 +141,11 @@ export const DEFAULT_ARMOR_CONFIG: ArmorRulesConfig = {
     enabled: true,
     limit: 3,
   },
+  maxLotSize: {
+    enabled: false,
+    maxLot: 0.1,
+    locked: false,
+  },
   maxLeverage: {
     enabled: false,
     max: 10,
@@ -159,7 +170,6 @@ export const DEFAULT_ARMOR_CONFIG: ArmorRulesConfig = {
     afterLosses: 2,
     minutes: 30,
   },
-  // Strict full lock by default: once a limit hits, BOTH Buy & Sell disable immediately.
   allowReduceOnlyExit: false,
   lockUntil: null,
 };
@@ -195,6 +205,11 @@ function normalizeConfig(raw: Partial<ArmorRulesConfig> | null | undefined): Arm
     maxDailyTrades: {
       enabled: raw?.maxDailyTrades?.enabled ?? DEFAULT_ARMOR_CONFIG.maxDailyTrades.enabled,
       limit: clampInt(raw?.maxDailyTrades?.limit, 1, 500, DEFAULT_ARMOR_CONFIG.maxDailyTrades.limit),
+    },
+    maxLotSize: {
+      enabled: raw?.maxLotSize?.enabled ?? DEFAULT_ARMOR_CONFIG.maxLotSize.enabled,
+      maxLot: clampLot(raw?.maxLotSize?.maxLot, 0.0001, 100000, DEFAULT_ARMOR_CONFIG.maxLotSize.maxLot),
+      locked: Boolean(raw?.maxLotSize?.locked),
     },
     maxLeverage: {
       enabled: raw?.maxLeverage?.enabled ?? DEFAULT_ARMOR_CONFIG.maxLeverage.enabled,
@@ -275,6 +290,12 @@ function clampNumber(val: unknown, min: number, max: number, fallback: number): 
   return Math.min(max, Math.max(min, rounded));
 }
 
+function clampLot(val: unknown, min: number, max: number, fallback: number): number {
+  if (typeof val !== "number" || !Number.isFinite(val)) return fallback;
+  const rounded = Math.round(val * 10000) / 10000;
+  return Math.min(max, Math.max(min, rounded));
+}
+
 function loadConfigForScope(scopeKey: string, networkId: DexNetworkId): ArmorRulesConfig {
   if (typeof window === "undefined") return DEFAULT_ARMOR_CONFIG;
   try {
@@ -283,7 +304,6 @@ function loadConfigForScope(scopeKey: string, networkId: DexNetworkId): ArmorRul
       return normalizeConfig(JSON.parse(exact));
     }
 
-    // One-time migration from v1 preserving user's rules while enforcing strict dual-side lock by default
     const v1Exact = localStorage.getItem(`${LEGACY_V1_CONFIG_PREFIX}${scopeKey}`);
     if (v1Exact) {
       const migrated = normalizeConfig({
@@ -341,8 +361,6 @@ export function isTimeLockActive(config: ArmorRulesConfig, now = Date.now()): bo
   return typeof config.lockUntil === "number" && config.lockUntil > now;
 }
 
-// Strict: only treat orders with Orderly's explicit Reduce-Only toggle checked as reduce-only exits.
-// Switching between Buy & Sell tabs will NEVER auto-bypass a daily trade lock.
 export function isPositionReducingOrder(ctx: ArmorOrderContext | null): boolean {
   if (!ctx) return false;
   return Boolean(ctx.reduceOnly);
@@ -380,7 +398,7 @@ export function evaluateArmorRules(
     if (hard) hardLocked = true;
   };
 
-  // 0. Manual Session Freeze Circuit Breaker
+  // 0. Manual Session Freeze
   if (effectiveLedger.manualFrozen && !bypassForSafeExit) {
     recordBlock(
       "Session manually frozen in Armor until 00:00 UTC.",
@@ -421,7 +439,39 @@ export function evaluateArmorRules(
     });
   }
 
-  // 2. Daily Loss Limit %
+  // 2. Max Lot Size Lock
+  if (config.maxLotSize.enabled) {
+    const maxLot = config.maxLotSize.maxLot;
+    const qty = ctx?.quantity ?? 0;
+    const exceeded = qty > maxLot;
+    if (exceeded && !bypassForSafeExit) {
+      const reason = `Order lot (${qty}) exceeds locked Max Lot Size (${maxLot}). Reduce quantity to <= ${maxLot}.`;
+      const label = `Armor Blocked · Max Lot ${maxLot}`;
+      recordBlock(reason, label, false);
+      checks.push({
+        id: "maxLotSize",
+        label: "Max Lot Size",
+        status: "block",
+        detail: `${qty} > ${maxLot}`,
+      });
+    } else {
+      checks.push({
+        id: "maxLotSize",
+        label: "Max Lot Size",
+        status: "pass",
+        detail: qty > 0 ? `${qty} / ${maxLot}` : `Cap ${maxLot}`,
+      });
+    }
+  } else {
+    checks.push({
+      id: "maxLotSize",
+      label: "Max Lot Size",
+      status: "off",
+      detail: "Disabled",
+    });
+  }
+
+  // 3. Daily Loss Limit %
   if (config.dailyLossLimitPct.enabled) {
     const maxLoss = config.dailyLossLimitPct.maxPct;
     const breached = dailyPnlPct !== null && dailyPnlPct <= -maxLoss;
@@ -455,7 +505,7 @@ export function evaluateArmorRules(
     });
   }
 
-  // 3. Consecutive-Loss Cooldown
+  // 4. Consecutive-Loss Cooldown
   if (config.lossCooldown.enabled) {
     const active = cooldownRemainingSec > 0;
     if (active && !bypassForSafeExit) {
@@ -486,7 +536,7 @@ export function evaluateArmorRules(
     });
   }
 
-  // 4. Max Leverage Cap
+  // 5. Max Leverage Cap
   if (config.maxLeverage.enabled) {
     const lev = ctx?.effectiveLeverage ?? null;
     const exceeded = lev !== null && lev > config.maxLeverage.max;
@@ -518,7 +568,7 @@ export function evaluateArmorRules(
     });
   }
 
-  // 5. Mandatory Stop-Loss
+  // 6. Mandatory Stop-Loss
   if (config.requireStopLoss.enabled) {
     const refPrice = ctx?.entryPrice ?? ctx?.markPrice ?? null;
     const sl = ctx?.stopLossPrice ?? null;
@@ -563,7 +613,7 @@ export function evaluateArmorRules(
     });
   }
 
-  // 6. Max Risk Per Trade %
+  // 7. Max Risk Per Trade %
   if (config.maxRiskPerTradePct.enabled) {
     const refPrice = ctx?.entryPrice ?? ctx?.markPrice ?? null;
     const sl = ctx?.stopLossPrice ?? null;
@@ -625,7 +675,7 @@ export function evaluateArmorRules(
     });
   }
 
-  // 7. Max Concurrent Open Positions
+  // 8. Max Concurrent Open Positions
   if (config.maxOpenPositions.enabled) {
     const openCount = ctx?.openPositionsCount ?? 0;
     const openingNewSymbol =
@@ -814,6 +864,9 @@ class ArmorStore {
       const loosened =
         (this.config.maxDailyTrades.enabled &&
           (!next.maxDailyTrades.enabled || next.maxDailyTrades.limit > this.config.maxDailyTrades.limit)) ||
+        (this.config.maxLotSize.enabled &&
+          (!next.maxLotSize.enabled || next.maxLotSize.maxLot > this.config.maxLotSize.maxLot)) ||
+        (this.config.maxLotSize.locked && !next.maxLotSize.locked) ||
         (this.config.maxLeverage.enabled &&
           (!next.maxLeverage.enabled || next.maxLeverage.max > this.config.maxLeverage.max)) ||
         (this.config.requireStopLoss.enabled && !next.requireStopLoss.enabled) ||
@@ -844,6 +897,46 @@ class ArmorStore {
     }
     this.emit();
     return { ok: true };
+  }
+
+  lockLotSize(lotValue: number): { ok: boolean; maxLot: number; error?: string } {
+    const safeLot = clampLot(lotValue, 0.0001, 100000, this.config.maxLotSize.maxLot);
+    if (
+      isTimeLockActive(this.config) &&
+      this.config.maxLotSize.enabled &&
+      safeLot > this.config.maxLotSize.maxLot
+    ) {
+      return {
+        ok: false,
+        maxLot: this.config.maxLotSize.maxLot,
+        error: "Time-Lock is active: cannot raise locked Max Lot Size.",
+      };
+    }
+    const res = this.updateConfig((prev) => ({
+      ...prev,
+      maxLotSize: {
+        enabled: true,
+        maxLot: safeLot,
+        locked: true,
+      },
+    }));
+    return { ok: res.ok, maxLot: safeLot, error: res.error };
+  }
+
+  unlockLotSize(): { ok: boolean; error?: string } {
+    if (isTimeLockActive(this.config)) {
+      return {
+        ok: false,
+        error: "Cannot unlock Lot Size while Zero-Override Commitment Lock is active.",
+      };
+    }
+    return this.updateConfig((prev) => ({
+      ...prev,
+      maxLotSize: {
+        ...prev.maxLotSize,
+        locked: false,
+      },
+    }));
   }
 
   engageTimeLock(durationMs: number): void {

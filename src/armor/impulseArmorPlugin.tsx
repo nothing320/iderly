@@ -312,6 +312,14 @@ const SubmitSectionInterceptor = createInterceptor(
                 <span className="font-mono tabular-nums whitespace-nowrap">
                   Trades {tradesText}
                 </span>
+                {config.maxLotSize.enabled && (
+                  <>
+                    <span className="text-slate-400 dark:text-slate-500">·</span>
+                    <span className="font-mono tabular-nums whitespace-nowrap">
+                      Lot ≤ {config.maxLotSize.maxLot}
+                    </span>
+                  </>
+                )}
               </div>
 
               <div className="flex items-center gap-2 shrink-0">

@@ -1,0 +1,764 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Impulse Armour — Risk Engine Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97707',
+        'success': '#0D6B4B',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F4E5',
+        'on-success-container': '#053B27',
+        'light-primary': '#00329B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B49C2',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#4D2600',
+        'light-tertiary': '#712200',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#983100',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#DAD9E3',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FD',
+        'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F2',
+        'light-surface-container-highest': '#E2E1EC',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F2',
+        'light-on-surface-variant': '#434654',
+        'light-outline': '#747685',
+        'light-outline-variant': '#C4C5D6',
+        'light-inverse-surface': '#2F3038',
+        'light-inverse-on-surface': '#F0F0FA',
+        'light-inverse-primary': '#B6C4FF',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#00277F',
+        'dark-primary-container': '#1B49C2',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB59B',
+        'dark-on-tertiary': '#5B1A00',
+        'dark-tertiary-container': '#983100',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131A',
+        'dark-on-background': '#E2E1EC',
+        'dark-surface': '#11131A',
+        'dark-surface-dim': '#11131A',
+        'dark-surface-bright': '#373941',
+        'dark-surface-container-lowest': '#0C0E15',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282A31',
+        'dark-surface-container-highest': '#33343C',
+        'dark-on-surface': '#E2E1EC',
+        'dark-surface-variant': '#434654',
+        'dark-on-surface-variant': '#C4C5D6',
+        'dark-outline': '#8E909F',
+        'dark-outline-variant': '#434654',
+        'dark-inverse-surface': '#E2E1EC',
+        'dark-inverse-on-surface': '#2F3038',
+        'dark-inverse-primary': '#2A54CD',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Application Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDkBmFBOvAz5a0Doj7D4BWyV9qkJdxinkBZLUpBa6tf1FYmcaCSi8NTczaCfMMOVRwOQTkfwOWcJoTolUJ528xXB-yv95vGOKwHmBDD9am58MoKo48GMNGXi4TN92StRy5eVeHFYJgZoNmTRHzKiOZZL2TZpGt3oYqgTZb1lJZCZKXU43pu0RZZRO-oF5fscLA66HHLZ1AOBdjUjaxqMQz7zvsZjKvdi_U8xopkd6J2YlVR9qD7ZMKO1_Xif6A9wEtfIb1B" alt="Impulse Armour logo" class="w-10 h-10 rounded-md object-cover border border-light-outline-variant shrink-0">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <h1 class="font-headline text-headline-sm text-light-on-surface whitespace-nowrap" data-design-text-token="headline-sm">Impulse Armour Risk Engine</h1>
+              <!-- COMPONENT: badge-success -->
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 rounded-full bg-success-container text-on-success-container px-3 py-1 font-label text-label-sm whitespace-nowrap shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Armed · Monitoring</span>
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+              <span data-design-text-token="mono-sm">Account: 0x9ddc...72ea</span>
+              <span aria-hidden="true">·</span>
+              <span data-design-text-token="mono-sm">Network: TESTNET</span>
+              <span aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-light-primary" data-design-text-token="mono-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+                <span>UTC Reset in 04:08:46</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+          <button type="button" id="freeze-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant px-gutter-md py-2.5 font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-light-error-container hover:text-light-on-error-container hover:border-light-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">ac_unit</span>
+            <span data-design-text-token="label-lg">Freeze Trading</span>
+          </button>
+
+          <button type="button" id="reset-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant px-gutter-md py-2.5 font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-lg">Reset Today</span>
+          </button>
+
+          <a href="#ledger" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-2.5 font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg">Launch Terminal</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Account Telemetry KPI Strip -->
+      <section aria-label="Account telemetry" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <!-- KPI 1: Daily Trade Quota -->
+        <article class="h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Daily Trade Quota</span>
+            <span id="quota-badge" class="font-mono text-mono-sm text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant px-2.5 py-0.5 rounded-full whitespace-nowrap" data-design-text-token="mono-sm">OFF</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span id="quota-value" class="font-display text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">1 / ∞</span>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+              <div id="quota-bar" class="w-1/4 h-1.5 rounded-full bg-light-primary transition-[width] duration-surface-enter ease-surface-enter"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- KPI 2: Account Equity -->
+        <article class="h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Account Equity</span>
+            <span class="font-mono text-mono-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-2.5 py-0.5 rounded-full whitespace-nowrap" data-design-text-token="mono-sm">USDC</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-display text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">$1,958.57</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Open Positions: 0</span>
+          </div>
+        </article>
+
+        <!-- KPI 3: Daily Net PnL -->
+        <article class="h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Daily Net PnL</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant px-2.5 py-0.5 rounded-full tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">2026-12-14</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-display text-headline-lg text-light-error tabular-nums" data-design-text-token="headline-lg">-$41.43</span>
+            <span class="font-mono text-mono-sm text-light-error tabular-nums" data-design-text-token="mono-sm">-2.12% of equity</span>
+          </div>
+        </article>
+
+        <!-- KPI 4: Active Rule Guards -->
+        <article class="h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Active Rule Guards</span>
+            <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">shield_lock</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span id="active-guards-count" class="font-display text-headline-lg text-light-primary tabular-nums" data-design-text-token="headline-lg">5 / 7 armed</span>
+            <span id="timelock-summary" class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Time-Lock: Unlocked</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Primary Gate & Zero-Override Commitment Lock -->
+      <section aria-label="Primary trade gate and commitment lock" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- Left 7 Cols: Rule 01 · Max Daily Trades Limit -->
+        <article class="lg:col-span-7 h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg shadow-sm">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-11 h-11 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">filter_1</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <span class="font-mono text-mono-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-2.5 py-0.5 rounded-full whitespace-nowrap" data-design-text-token="mono-sm">RULE 01 · PRIMARY GATE</span>
+                    <span id="rule01-gate-pill" class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-sm">Gate disabled</span>
+                  </div>
+                  <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Max Daily Trades Limit</h2>
+                </div>
+              </div>
+
+              <!-- Interactive Rule Toggle Switch -->
+              <button type="button" role="switch" aria-checked="false" data-rule-toggle="rule01" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant transition-colors duration-state-change ease-state-change hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+                <span class="w-2 h-2 rounded-full bg-light-outline transition-colors duration-state-change" data-switch-dot></span>
+                <span data-design-text-token="label-sm" data-switch-label>Disabled</span>
+              </button>
+            </header>
+
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Set the exact daily trade cap (e.g., 1). As soon as that count fills, both Buy and Sell order buttons disable simultaneously until 00:00 UTC.
+            </p>
+
+            <!-- Stepper & Quick Presets -->
+            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <span class="font-label text-label-lg text-light-on-surface whitespace-nowrap" data-design-text-token="label-lg">Daily Cap</span>
+                <div class="inline-flex items-center rounded-full bg-light-surface-container-lowest border border-light-outline-variant p-1">
+                  <button type="button" id="cap-dec" aria-label="Decrease daily trade cap" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+                  </button>
+                  <span id="daily-cap-val" class="font-mono text-mono-md text-light-on-surface px-gutter-md tabular-nums" data-design-text-token="mono-md">1</span>
+                  <button type="button" id="cap-inc" aria-label="Increase daily trade cap" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" data-cap-preset="1" class="rounded-full px-3 py-1 font-mono text-mono-sm bg-light-primary text-light-on-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="mono-sm">1 Trade</button>
+                <button type="button" data-cap-preset="2" class="rounded-full px-3 py-1 font-mono text-mono-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="mono-sm">2 Trades</button>
+                <button type="button" data-cap-preset="3" class="rounded-full px-3 py-1 font-mono text-mono-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="mono-sm">3 Trades</button>
+                <button type="button" data-cap-preset="5" class="rounded-full px-3 py-1 font-mono text-mono-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="mono-sm">5 Trades</button>
+                <button type="button" data-cap-preset="10" class="rounded-full px-3 py-1 font-mono text-mono-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="mono-sm">10 Trades</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual-Side Order Gate Status -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-3 flex items-center justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">BUY / LONG Gate</span>
+              <span class="inline-flex items-center gap-1 rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 font-mono text-mono-sm whitespace-nowrap" data-design-text-token="mono-sm">OPEN</span>
+            </div>
+            <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-3 flex items-center justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">SELL / SHORT Gate</span>
+              <span class="inline-flex items-center gap-1 rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 font-mono text-mono-sm whitespace-nowrap" data-design-text-token="mono-sm">OPEN</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right 5 Cols: Zero-Override Commitment Lock -->
+        <article class="lg:col-span-5 h-full rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg shadow-sm">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-10 h-10 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant text-light-secondary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock_open</span>
+                </div>
+                <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Zero-Override Commitment Lock</h2>
+              </div>
+              <span id="lock-status-pill" class="font-mono text-mono-sm text-light-secondary bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1 rounded-full whitespace-nowrap shrink-0" data-design-text-token="mono-sm">UNLOCKED</span>
+            </header>
+
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Lock your rules against impulse edits. While active, limits cannot be increased, rules cannot be disabled, and today&#39;s counter cannot be reset.
+            </p>
+
+            <!-- Duration Selector Pills -->
+            <div class="grid grid-cols-4 gap-gutter-sm">
+              <button type="button" data-lock-duration="1H" class="rounded-lg py-2.5 font-mono text-mono-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change" data-design-text-token="mono-md">1H</button>
+              <button type="button" data-lock-duration="4H" class="rounded-lg py-2.5 font-mono text-mono-md bg-light-primary text-light-on-primary border border-light-primary transition-colors duration-state-change" data-design-text-token="mono-md">4H</button>
+              <button type="button" data-lock-duration="12H" class="rounded-lg py-2.5 font-mono text-mono-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change" data-design-text-token="mono-md">12H</button>
+              <button type="button" data-lock-duration="24H" class="rounded-lg py-2.5 font-mono text-mono-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change" data-design-text-token="mono-md">24H</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Strict Dual-Side Lock Policy</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Once limit hits, both Buy &amp; Sell disable in Order Entry. Close positions from Positions table.
+                </span>
+              </div>
+              <span class="font-mono text-mono-sm text-light-primary bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1 rounded-full whitespace-nowrap shrink-0" data-design-text-token="mono-sm">Strict Lock</span>
+            </div>
+
+            <button type="button" id="arm-commitment-btn" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-3 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+              <span id="arm-commitment-label" data-design-text-token="label-lg">Lock Rules for 4H</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Pre-Trade Risk Matrix (Rules 02 - 07) -->
+      <section aria-label="Pre-Trade Risk Matrix" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Pre-Trade Risk Matrix</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Toggle and configure individual discipline guardrails before orders reach execution.</p>
+          </div>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant rounded-full px-3 py-1.5 self-start sm:self-auto whitespace-nowrap" data-design-text-token="mono-sm">
+            Enforced synchronously inside Order Entry
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+          <!-- RULE 02: Max Leverage Cap (Default Off) -->
+          <article class="h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg shadow-sm transition-[border-color] duration-surface-enter hover:border-light-primary">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-9 h-9 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">speed</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">RULE 02</span>
+                </div>
+                <button type="button" role="switch" aria-checked="false" data-rule-toggle="rule02" class="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-light-outline" data-switch-dot></span>
+                  <span data-design-text-token="label-sm" data-switch-label>Off</span>
+                </button>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Max Leverage Cap</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                  Blocks entries when symbol or estimated leverage exceeds your threshold.
+                </p>
+              </div>
+            </div>
+            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <label for="lev-input" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ceiling (x)</label>
+                <input id="lev-input" type="number" value="10" min="1" max="50" class="w-20 rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1 font-mono text-mono-md text-right text-light-on-surface tabular-nums focus:border-light-primary focus:ring-0">
+              </div>
+              <input id="lev-range" type="range" value="10" min="1" max="50" aria-label="Max leverage slider" class="w-full accent-light-primary cursor-pointer">
+            </div>
+          </article>
+
+          <!-- RULE 03: Mandatory Stop-Loss (Default Armed) -->
+          <article class="h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg shadow-sm transition-[border-color] duration-surface-enter hover:border-light-primary">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-9 h-9 rounded-lg bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">RULE 03</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" data-rule-toggle="rule03" class="inline-flex items-center gap-1.5 rounded-full bg-success-container px-3 py-1 font-label text-label-sm text-on-success-container whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success" data-switch-dot></span>
+                  <span data-design-text-token="label-sm" data-switch-label>Armed</span>
+                </button>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Mandatory Stop-Loss</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                  Requires a valid Stop-Loss trigger price on the right side of entry/mark.
+                </p>
+              </div>
+            </div>
+            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Validation</span>
+              <span class="font-mono text-mono-sm text-on-success-container bg-success-container px-2.5 py-1 rounded-full whitespace-nowrap" data-design-text-token="mono-sm">SL Required</span>
+            </div>
+          </article>
+
+          <!-- RULE 04: Max Risk Per Trade (%) (Default Armed) -->
+          <article class="h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg shadow-sm transition-[border-color] duration-surface-enter hover:border-light-primary">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-9 h-9 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">percent</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">RULE 04</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" data-rule-toggle="rule04" class="inline-flex items-center gap-1.5 rounded-full bg-success-container px-3 py-1 font-label text-label-sm text-on-success-container whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success" data-switch-dot></span>
+                  <span data-design-text-token="label-sm" data-switch-label>Armed</span>
+                </button>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Max Risk Per Trade (%)</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                  Caps |Entry − SL| × Qty as a percentage of total account collateral.
+                </p>
+              </div>
+            </div>
+            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <label for="risk-pct-input" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Max Equity %</label>
+              <input id="risk-pct-input" type="number" step="0.1" value="1.6" min="0.1" max="10" class="w-24 rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1 font-mono text-mono-md text-right text-light-on-surface tabular-nums focus:border-light-primary focus:ring-0">
+            </div>
+          </article>
+
+          <!-- RULE 05: Daily Loss Limit (%) (Default Armed) -->
+          <article class="h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg shadow-sm transition-[border-color] duration-surface-enter hover:border-light-primary">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-9 h-9 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">trending_down</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">RULE 05</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" data-rule-toggle="rule05" class="inline-flex items-center gap-1.5 rounded-full bg-success-container px-3 py-1 font-label text-label-sm text-on-success-container whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success" data-switch-dot></span>
+                  <span data-design-text-token="label-sm" data-switch-label>Armed</span>
+                </button>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Daily Loss Limit (%)</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                  Hard-locks Buy &amp; Sell once realized + floating drawdown hits threshold.
+                </p>
+              </div>
+            </div>
+            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <label for="loss-cap-input" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Drawdown Cap %</label>
+                <input id="loss-cap-input" type="number" step="0.1" value="2.6" min="0.5" max="20" class="w-20 rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1 font-mono text-mono-md text-right text-light-on-surface tabular-nums focus:border-light-primary focus:ring-0">
+              </div>
+              <input id="loss-cap-range" type="range" step="0.1" value="2.6" min="0.5" max="20" aria-label="Daily loss limit slider" class="w-full accent-light-primary cursor-pointer">
+            </div>
+          </article>
+
+          <!-- RULE 06: Max Open Positions (Default Armed) -->
+          <article class="h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg shadow-sm transition-[border-color] duration-surface-enter hover:border-light-primary">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-9 h-9 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">RULE 06</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" data-rule-toggle="rule06" class="inline-flex items-center gap-1.5 rounded-full bg-success-container px-3 py-1 font-label text-label-sm text-on-success-container whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success" data-switch-dot></span>
+                  <span data-design-text-token="label-sm" data-switch-label>Armed</span>
+                </button>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Max Open Positions</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                  Prevents opening new markets when concurrent open positions hit cap.
+                </p>
+              </div>
+            </div>
+            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <label for="open-pos-input" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Live: 0 / 1</label>
+              <input id="open-pos-input" type="number" value="1" min="1" max="10" class="w-20 rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1 font-mono text-mono-md text-right text-light-on-surface tabular-nums focus:border-light-primary focus:ring-0">
+            </div>
+          </article>
+
+          <!-- RULE 07: Loss-Streak Cooldown (Default Armed) -->
+          <article class="h-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg shadow-sm transition-[border-color] duration-surface-enter hover:border-light-primary">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-9 h-9 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-secondary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_fire_department</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">RULE 07</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" data-rule-toggle="rule07" class="inline-flex items-center gap-1.5 rounded-full bg-success-container px-3 py-1 font-label text-label-sm text-on-success-container whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success" data-switch-dot></span>
+                  <span data-design-text-token="label-sm" data-switch-label>Armed</span>
+                </button>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Loss-Streak Cooldown</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                  Triggers a timed execution lock after consecutive losing trades.
+                </p>
+              </div>
+            </div>
+            <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md grid grid-cols-2 gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="streak-losses" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">After Losses</label>
+                <input id="streak-losses" type="number" value="2" min="1" max="10" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1 font-mono text-mono-md text-right text-light-on-surface tabular-nums focus:border-light-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="streak-cooldown" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cooldown (min)</label>
+                <input id="streak-cooldown" type="number" value="30" min="5" max="1440" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1 font-mono text-mono-md text-right text-light-on-surface tabular-nums focus:border-light-primary focus:ring-0">
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Today's Guarded Order Ledger -->
+      <section id="ledger" aria-label="Today&#39;s Guarded Order Ledger" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
+        <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Today&#39;s Guarded Order Ledger</h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2026-12-14 UTC · 3 shown</span>
+          </div>
+          <span class="font-mono text-mono-sm text-light-secondary bg-light-surface-container-low border border-light-outline-variant rounded-full px-3 py-1 self-start sm:self-auto whitespace-nowrap" data-design-text-token="mono-sm">
+            All Counted Reduce-Only
+          </span>
+        </header>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">
+                <th scope="col" class="py-3 px-gutter-lg whitespace-nowrap" data-design-text-token="label-sm">Time (UTC)</th>
+                <th scope="col" class="py-3 px-gutter-md whitespace-nowrap" data-design-text-token="label-sm">Market</th>
+                <th scope="col" class="py-3 px-gutter-md whitespace-nowrap" data-design-text-token="label-sm">Side</th>
+                <th scope="col" class="py-3 px-gutter-md whitespace-nowrap" data-design-text-token="label-sm">Type</th>
+                <th scope="col" class="py-3 px-gutter-md text-right whitespace-nowrap" data-design-text-token="label-sm">Qty</th>
+                <th scope="col" class="py-3 px-gutter-md text-right whitespace-nowrap" data-design-text-token="label-sm">Price</th>
+                <th scope="col" class="py-3 px-gutter-md text-right whitespace-nowrap" data-design-text-token="label-sm">Lev</th>
+                <th scope="col" class="py-3 px-gutter-md whitespace-nowrap" data-design-text-token="label-sm">SL</th>
+                <th scope="col" class="py-3 px-gutter-lg text-right whitespace-nowrap" data-design-text-token="label-sm">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant font-mono text-mono-sm tabular-nums">
+              <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="py-3.5 px-gutter-lg text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">18:28:10</td>
+                <td class="py-3.5 px-gutter-md text-light-on-surface font-bold whitespace-nowrap" data-design-text-token="mono-sm">PERP_BTC_USDC</td>
+                <td class="py-3.5 px-gutter-md text-success font-bold whitespace-nowrap" data-design-text-token="mono-sm">BUY</td>
+                <td class="py-3.5 px-gutter-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">MARKET</td>
+                <td class="py-3.5 px-gutter-md text-right text-light-on-surface whitespace-nowrap" data-design-text-token="mono-sm">0.40704</td>
+                <td class="py-3.5 px-gutter-md text-right text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">0</td>
+                <td class="py-3.5 px-gutter-md text-right text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">—</td>
+                <td class="py-3.5 px-gutter-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">NO</td>
+                <td class="py-3.5 px-gutter-lg text-right whitespace-nowrap">
+                  <span class="inline-flex items-center rounded-full bg-light-surface-container-low text-light-secondary border border-light-outline-variant px-2.5 py-0.5 font-mono text-mono-sm" data-design-text-token="mono-sm">REDUCE_ONLY</span>
+                </td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="py-3.5 px-gutter-lg text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">18:28:00</td>
+                <td class="py-3.5 px-gutter-md text-light-on-surface font-bold whitespace-nowrap" data-design-text-token="mono-sm">PERP_ETH_USDC</td>
+                <td class="py-3.5 px-gutter-md text-light-error font-bold whitespace-nowrap" data-design-text-token="mono-sm">SELL</td>
+                <td class="py-3.5 px-gutter-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">MARKET</td>
+                <td class="py-3.5 px-gutter-md text-right text-light-on-surface whitespace-nowrap" data-design-text-token="mono-sm">0.025</td>
+                <td class="py-3.5 px-gutter-md text-right text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">0</td>
+                <td class="py-3.5 px-gutter-md text-right text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">—</td>
+                <td class="py-3.5 px-gutter-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">NO</td>
+                <td class="py-3.5 px-gutter-lg text-right whitespace-nowrap">
+                  <span class="inline-flex items-center rounded-full bg-light-surface-container-low text-light-secondary border border-light-outline-variant px-2.5 py-0.5 font-mono text-mono-sm" data-design-text-token="mono-sm">REDUCE_ONLY</span>
+                </td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="py-3.5 px-gutter-lg text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">18:20:45</td>
+                <td class="py-3.5 px-gutter-md text-light-on-surface font-bold whitespace-nowrap" data-design-text-token="mono-sm">PERP_BTC_USDC</td>
+                <td class="py-3.5 px-gutter-md text-light-error font-bold whitespace-nowrap" data-design-text-token="mono-sm">SELL</td>
+                <td class="py-3.5 px-gutter-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">MARKET</td>
+                <td class="py-3.5 px-gutter-md text-right text-light-on-surface whitespace-nowrap" data-design-text-token="mono-sm">0.43612</td>
+                <td class="py-3.5 px-gutter-md text-right text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">0</td>
+                <td class="py-3.5 px-gutter-md text-right text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">—</td>
+                <td class="py-3.5 px-gutter-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="mono-sm">NO</td>
+                <td class="py-3.5 px-gutter-lg text-right whitespace-nowrap">
+                  <span class="inline-flex items-center rounded-full bg-light-primary text-light-on-primary px-2.5 py-0.5 font-mono text-mono-sm" data-design-text-token="mono-sm">EXECUTED</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var toggles = document.querySelectorAll('[data-rule-toggle]');
+      var guardsCountEl = document.getElementById('active-guards-count');
+      var capValEl = document.getElementById('daily-cap-val');
+      var quotaValEl = document.getElementById('quota-value');
+      var quotaBadgeEl = document.getElementById('quota-badge');
+      var rule01Pill = document.getElementById('rule01-gate-pill');
+      var dailyCap = 1;
+      var selectedDuration = '4H';
+      var isLocked = false;
+
+      function updateArmedCount() {
+        var armed = 0;
+        toggles.forEach(function (btn) {
+          if (btn.getAttribute('aria-checked') === 'true') armed++;
+        });
+        guardsCountEl.textContent = armed + ' / 7 armed';
+      }
+
+      function syncQuotaDisplay() {
+        var rule01On = document.querySelector('[data-rule-toggle="rule01"]').getAttribute('aria-checked') === 'true';
+        if (rule01On) {
+          quotaValEl.textContent = '1 / ' + dailyCap;
+          quotaBadgeEl.textContent = 'ARMED';
+          rule01Pill.textContent = 'Gate active';
+        } else {
+          quotaValEl.textContent = '1 / ∞';
+          quotaBadgeEl.textContent = 'OFF';
+          rule01Pill.textContent = 'Gate disabled';
+        }
+      }
+
+      toggles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (isLocked) return;
+          var next = btn.getAttribute('aria-checked') !== 'true';
+          btn.setAttribute('aria-checked', next ? 'true' : 'false');
+          var dot = btn.querySelector('[data-switch-dot]');
+          var label = btn.querySelector('[data-switch-label]');
+          var isRule01 = btn.getAttribute('data-rule-toggle') === 'rule01';
+
+          if (next) {
+            btn.className = 'inline-flex items-center gap-1.5 rounded-full bg-success-container px-3 py-1 font-label text-label-sm text-on-success-container whitespace-nowrap';
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-success';
+            label.textContent = isRule01 ? 'Enabled' : 'Armed';
+          } else {
+            btn.className = 'inline-flex items-center gap-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap';
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-light-outline';
+            label.textContent = isRule01 ? 'Disabled' : 'Off';
+          }
+          updateArmedCount();
+          if (isRule01) syncQuotaDisplay();
+        });
+      });
+
+      function setDailyCap(val) {
+        dailyCap = Math.max(1, Math.min(50, val));
+        capValEl.textContent = String(dailyCap);
+        document.querySelectorAll('[data-cap-preset]').forEach(function (p) {
+          var active = Number(p.getAttribute('data-cap-preset')) === dailyCap;
+          if (active) {
+            p.className = 'rounded-full px-3 py-1 font-mono text-mono-sm bg-light-primary text-light-on-primary transition-colors duration-state-change whitespace-nowrap';
+          } else {
+            p.className = 'rounded-full px-3 py-1 font-mono text-mono-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change whitespace-nowrap';
+          }
+        });
+        syncQuotaDisplay();
+      }
+
+      document.getElementById('cap-dec').addEventListener('click', function () { setDailyCap(dailyCap - 1); });
+      document.getElementById('cap-inc').addEventListener('click', function () { setDailyCap(dailyCap + 1); });
+      document.querySelectorAll('[data-cap-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () { setDailyCap(Number(btn.getAttribute('data-cap-preset'))); });
+      });
+
+      var levInput = document.getElementById('lev-input');
+      var levRange = document.getElementById('lev-range');
+      levInput.addEventListener('input', function () { levRange.value = levInput.value; });
+      levRange.addEventListener('input', function () { levInput.value = levRange.value; });
+
+      var lossInput = document.getElementById('loss-cap-input');
+      var lossRange = document.getElementById('loss-cap-range');
+      lossInput.addEventListener('input', function () { lossRange.value = lossInput.value; });
+      lossRange.addEventListener('input', function () { lossInput.value = lossRange.value; });
+
+      var armBtn = document.getElementById('arm-commitment-btn');
+      var armLabel = document.getElementById('arm-commitment-label');
+      var lockStatusPill = document.getElementById('lock-status-pill');
+      var timelockSummary = document.getElementById('timelock-summary');
+
+      document.querySelectorAll('[data-lock-duration]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (isLocked) return;
+          selectedDuration = btn.getAttribute('data-lock-duration');
+          document.querySelectorAll('[data-lock-duration]').forEach(function (b) {
+            if (b === btn) {
+              b.className = 'rounded-lg py-2.5 font-mono text-mono-md bg-light-primary text-light-on-primary border border-light-primary transition-colors duration-state-change';
+            } else {
+              b.className = 'rounded-lg py-2.5 font-mono text-mono-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change';
+            }
+          });
+          armLabel.textContent = 'Lock Rules for ' + selectedDuration;
+        });
+      });
+
+      armBtn.addEventListener('click', function () {
+        isLocked = true;
+        lockStatusPill.textContent = 'LOCKED · ' + selectedDuration;
+        lockStatusPill.className = 'font-mono text-mono-sm text-on-success-container bg-success-container px-3 py-1 rounded-full whitespace-nowrap shrink-0';
+        timelockSummary.textContent = 'Time-Lock: ' + selectedDuration + ' Active';
+        armLabel.textContent = 'Rules Locked (' + selectedDuration + ')';
+        armBtn.disabled = true;
+        armBtn.classList.add('opacity-70', 'pointer-events-none');
+      });
+    })();
+  </script>
+
+
+</body></html>
