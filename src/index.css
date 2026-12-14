@@ -157,6 +157,55 @@ table {
   display: none !important;
 }
 
+/* Responsive Full-Screen Terminal Sizing (fits 100% of viewport width & height cleanly) */
+@media (min-width: 768px) {
+  .oui-scaffold-root > .oui-scaffold-container {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+  }
+
+  [data-trading-workspace="true"] > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    flex: 1 1 0%;
+  }
+
+  /* Allow Orderly desktop split panes, mainView & market strip to fit inside screens < 1440px */
+  [data-trading-workspace="true"] .oui-flex-1.oui-overflow-hidden,
+  [data-trading-workspace="true"] .oui-min-w-\[1018px\],
+  [data-trading-workspace="true"] .oui-trading-markets-container {
+    min-width: 0 !important;
+  }
+
+  [data-trading-workspace="true"] .oui-trading-tradingview-container {
+    min-width: 280px !important;
+    min-height: 280px !important;
+  }
+
+  [data-trading-workspace="true"] .oui-trading-orderBook-container {
+    min-width: 220px !important;
+  }
+
+  [data-trading-workspace="true"] .oui-trading-orderEntry-container {
+    min-width: 260px !important;
+  }
+}
+
+/* Compact laptop screens (768px - 1279px): prevent hardcoded 1200px chart height overflow */
+@media (min-width: 768px) and (max-width: 1279px) {
+  [data-trading-workspace="true"] [style*="height: 1200"] {
+    height: auto !important;
+    flex: 1 1 0% !important;
+    min-height: 340px !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

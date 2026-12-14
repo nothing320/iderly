@@ -196,6 +196,10 @@ export default function App() {
   return (
     <OrderlyProviders config={config} onRouteChange={handleRouteChange}>
       <Scaffold
+        classNames={{
+          container: "!oui-min-w-0 !oui-h-auto oui-flex-1 oui-min-h-0",
+          content: "oui-h-full oui-min-h-0 oui-flex oui-flex-col",
+        }}
         mainNavProps={{
           initialMenu: activeRoute.startsWith("/portfolio")
             ? "/portfolio"
@@ -244,7 +248,7 @@ export default function App() {
           ),
         }}
         footerProps={{
-          poweredBy: true,
+          poweredBy: false,
           trailing: (
             <div className="flex items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
               <span>

@@ -80,8 +80,9 @@ export const TradingWorkspace: React.FC<TradingWorkspaceProps> = ({
   return (
     <div
       ref={wrapperRef}
+      data-trading-workspace="true"
       data-builtin-kline={hasCustomTvScript ? "false" : "true"}
-      className="w-full"
+      className="w-full h-full min-h-0 flex-1 flex flex-col"
     >
       <TradingPage
         symbol={symbol}
