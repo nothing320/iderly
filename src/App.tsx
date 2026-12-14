@@ -197,8 +197,8 @@ export default function App() {
     <OrderlyProviders config={config} onRouteChange={handleRouteChange}>
       <Scaffold
         classNames={{
-          container: "!oui-min-w-0 !oui-h-auto oui-flex-1 oui-min-h-0",
-          content: "oui-h-full oui-min-h-0 oui-flex oui-flex-col",
+          container: "!oui-min-w-0 !oui-h-auto oui-flex-1",
+          content: "oui-w-full oui-min-w-0",
         }}
         mainNavProps={{
           initialMenu: activeRoute.startsWith("/portfolio")
