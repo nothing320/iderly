@@ -55,6 +55,7 @@ export interface ArmorDailyLedger {
   counterResetAt: number;
   consecutiveLosses: number;
   cooldownUntil: number | null;
+  manualFrozen: boolean;
   tradeLog: ArmorTradeLogEntry[];
 }
 
@@ -115,11 +116,18 @@ export interface ArmorStoreSnapshot {
   evaluation: ArmorEvaluation;
 }
 
-const CONFIG_STORAGE_PREFIX = "impulse_armor_rules_v1::";
+const LEGACY_V1_CONFIG_PREFIX = "impulse_armor_rules_v1::";
+const CONFIG_STORAGE_PREFIX = "impulse_armor_rules_v2::";
 const LEDGER_STORAGE_PREFIX = "impulse_armor_ledger_v1::";
 
 export function getUtcDateKey(ts = Date.now()): string {
   return new Date(ts).toISOString().slice(0, 10);
+}
+
+export function getMsUntilUtcReset(now = Date.now()): number {
+  const d = new Date(now);
+  const nextMidnight = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 0, 0, 0, 0);
+  return Math.max(0, nextMidnight - now);
 }
 
 export const DEFAULT_ARMOR_CONFIG: ArmorRulesConfig = {
@@ -151,7 +159,8 @@ export const DEFAULT_ARMOR_CONFIG: ArmorRulesConfig = {
     afterLosses: 2,
     minutes: 30,
   },
-  allowReduceOnlyExit: true,
+  // Strict full lock by default: once a limit hits, BOTH Buy & Sell disable immediately.
+  allowReduceOnlyExit: false,
   lockUntil: null,
 };
 
@@ -163,6 +172,7 @@ function createEmptyLedger(dateKey = getUtcDateKey()): ArmorDailyLedger {
     counterResetAt: Date.now(),
     consecutiveLosses: 0,
     cooldownUntil: null,
+    manualFrozen: false,
     tradeLog: [],
   };
 }
@@ -246,9 +256,10 @@ function normalizeLedger(raw: Partial<ArmorDailyLedger> | null | undefined): Arm
     countedOrderIds: Array.isArray(raw.countedOrderIds)
       ? raw.countedOrderIds.filter((id): id is string => typeof id === "string").slice(-300)
       : [],
-    counterResetAt: typeof raw.counterResetAt === "number" ? raw.counterResetAt : 0,
+    counterResetAt: typeof raw.counterResetAt === "number" ? raw.counterResetAt : Date.now(),
     consecutiveLosses: clampInt(raw.consecutiveLosses, 0, 1000, 0),
     cooldownUntil,
+    manualFrozen: Boolean(raw.manualFrozen),
     tradeLog: Array.isArray(raw.tradeLog) ? raw.tradeLog.slice(0, 100) : [],
   };
 }
@@ -271,6 +282,18 @@ function loadConfigForScope(scopeKey: string, networkId: DexNetworkId): ArmorRul
     if (exact) {
       return normalizeConfig(JSON.parse(exact));
     }
+
+    // One-time migration from v1 preserving user's rules while enforcing strict dual-side lock by default
+    const v1Exact = localStorage.getItem(`${LEGACY_V1_CONFIG_PREFIX}${scopeKey}`);
+    if (v1Exact) {
+      const migrated = normalizeConfig({
+        ...JSON.parse(v1Exact),
+        allowReduceOnlyExit: false,
+      });
+      localStorage.setItem(`${CONFIG_STORAGE_PREFIX}${scopeKey}`, JSON.stringify(migrated));
+      return migrated;
+    }
+
     const guestFallback = localStorage.getItem(`${CONFIG_STORAGE_PREFIX}${networkId}::guest`);
     if (guestFallback) {
       const parsed = normalizeConfig(JSON.parse(guestFallback));
@@ -318,14 +341,11 @@ export function isTimeLockActive(config: ArmorRulesConfig, now = Date.now()): bo
   return typeof config.lockUntil === "number" && config.lockUntil > now;
 }
 
+// Strict: only treat orders with Orderly's explicit Reduce-Only toggle checked as reduce-only exits.
+// Switching between Buy & Sell tabs will NEVER auto-bypass a daily trade lock.
 export function isPositionReducingOrder(ctx: ArmorOrderContext | null): boolean {
   if (!ctx) return false;
-  if (ctx.reduceOnly) return true;
-  if (ctx.currentPositionQty === 0 || ctx.quantity <= 0) return false;
-  const isClosingSide =
-    (ctx.currentPositionQty > 0 && ctx.side === "SELL") ||
-    (ctx.currentPositionQty < 0 && ctx.side === "BUY");
-  return isClosingSide && ctx.quantity <= Math.abs(ctx.currentPositionQty);
+  return Boolean(ctx.reduceOnly);
 }
 
 export function evaluateArmorRules(
@@ -334,7 +354,8 @@ export function evaluateArmorRules(
   ctx: ArmorOrderContext | null,
   now = Date.now(),
 ): ArmorEvaluation {
-  const effectiveLedger = ledger.dateKey === getUtcDateKey(now) ? ledger : createEmptyLedger(getUtcDateKey(now));
+  const effectiveLedger =
+    ledger.dateKey === getUtcDateKey(now) ? ledger : createEmptyLedger(getUtcDateKey(now));
   const isReduceOnlyExit = isPositionReducingOrder(ctx);
   const bypassForSafeExit = config.allowReduceOnlyExit && isReduceOnlyExit;
 
@@ -359,13 +380,22 @@ export function evaluateArmorRules(
     if (hard) hardLocked = true;
   };
 
+  // 0. Manual Session Freeze Circuit Breaker
+  if (effectiveLedger.manualFrozen && !bypassForSafeExit) {
+    recordBlock(
+      "Session manually frozen in Armor until 00:00 UTC.",
+      "Armor Frozen · Until 00:00 UTC",
+      true,
+    );
+  }
+
   // 1. Max Daily Trades
   if (config.maxDailyTrades.enabled) {
     const limit = config.maxDailyTrades.limit;
     const used = effectiveLedger.tradesUsed;
     const exceeded = used >= limit;
     if (exceeded && !bypassForSafeExit) {
-      const reason = `Daily trade cap reached (${used}/${limit} trades used today).`;
+      const reason = `Daily trade cap reached (${used}/${limit} trades used). Buy & Sell locked until 00:00 UTC.`;
       const label = `Armor Locked · ${used}/${limit} Trades`;
       recordBlock(reason, label, true);
       checks.push({
@@ -379,7 +409,7 @@ export function evaluateArmorRules(
         id: "maxDailyTrades",
         label: "Max Daily Trades",
         status: exceeded ? "warn" : "pass",
-        detail: exceeded ? `${used}/${limit} (Reduce-Only Exit)` : `${used}/${limit} used`,
+        detail: exceeded ? `${used}/${limit} (Reduce-Only)` : `${used}/${limit} used`,
       });
     }
   } else {
@@ -475,7 +505,8 @@ export function evaluateArmorRules(
         id: "maxLeverage",
         label: "Max Leverage",
         status: "pass",
-        detail: lev !== null ? `${lev.toFixed(1)}x / ${config.maxLeverage.max}x` : `Cap ${config.maxLeverage.max}x`,
+        detail:
+          lev !== null ? `${lev.toFixed(1)}x / ${config.maxLeverage.max}x` : `Cap ${config.maxLeverage.max}x`,
       });
     }
   } else {
@@ -505,7 +536,9 @@ export function evaluateArmorRules(
         : ctx.side === "BUY"
           ? "Stop-Loss for a Long order must be below entry/mark price."
           : "Stop-Loss for a Short order must be above entry/mark price.";
-      const label = !hasSl ? "Armor Blocked · Stop-Loss Required" : "Armor Blocked · Invalid Stop-Loss";
+      const label = !hasSl
+        ? "Armor Blocked · Stop-Loss Required"
+        : "Armor Blocked · Invalid Stop-Loss";
       recordBlock(reason, label, false);
       checks.push({
         id: "requireStopLoss",
@@ -790,7 +823,8 @@ class ArmorStore {
           (!next.dailyLossLimitPct.enabled || next.dailyLossLimitPct.maxPct > this.config.dailyLossLimitPct.maxPct)) ||
         (this.config.maxOpenPositions.enabled &&
           (!next.maxOpenPositions.enabled || next.maxOpenPositions.max > this.config.maxOpenPositions.max)) ||
-        (this.config.lossCooldown.enabled && !next.lossCooldown.enabled);
+        (this.config.lossCooldown.enabled && !next.lossCooldown.enabled) ||
+        (!this.config.allowReduceOnlyExit && next.allowReduceOnlyExit);
 
       if (loosened) {
         return {
@@ -803,7 +837,6 @@ class ArmorStore {
     this.config = next;
     saveConfigForScope(this.scopeKey, next);
     if (this.scopeKey !== `${this.networkId}::guest`) {
-      // Keep guest baseline synced only if user hasn't locked guest separately
       const guestExisting = localStorage.getItem(`${CONFIG_STORAGE_PREFIX}${this.networkId}::guest`);
       if (!guestExisting) {
         saveConfigForScope(`${this.networkId}::guest`, next);
@@ -819,6 +852,25 @@ class ArmorStore {
     this.config = { ...this.config, lockUntil: nextUntil };
     saveConfigForScope(this.scopeKey, this.config);
     this.emit();
+  }
+
+  toggleSessionFreeze(): { ok: boolean; frozen?: boolean; error?: string } {
+    this.ensureCurrentUtcDay();
+    if (this.ledger.manualFrozen && isTimeLockActive(this.config)) {
+      return {
+        ok: false,
+        error: "Cannot unfreeze session while Zero-Override Time-Lock is active.",
+      };
+    }
+
+    const nextFrozen = !this.ledger.manualFrozen;
+    this.ledger = {
+      ...this.ledger,
+      manualFrozen: nextFrozen,
+    };
+    saveLedgerForScope(this.scopeKey, this.ledger);
+    this.emit();
+    return { ok: true, frozen: nextFrozen };
   }
 
   recordTradeExecution(entry: Omit<ArmorTradeLogEntry, "id">): void {
@@ -878,7 +930,6 @@ class ArmorStore {
       const ts = o.created_time ?? o.updated_time ?? 0;
       if (ts > 0 && ts < cutoff) continue;
 
-      // Only count active or filled entry orders (ignore rejected/cancelled with 0 execution)
       const status = String(o.status ?? "").toUpperCase();
       const executed = Number(o.executed ?? 0);
       if (status === "REJECTED") continue;

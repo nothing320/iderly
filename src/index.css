@@ -218,6 +218,24 @@ table {
   }
 }
 
+/* Impulse Armor locked state on Order Entry Buy/Sell button */
+[data-armor-locked="true"] #order-entry-submit-button,
+[data-armor-locked="true"] #order-entry-submit-button:disabled {
+  background-color: #cbd5e1 !important;
+  color: #334155 !important;
+  border: 1px solid #94a3b8 !important;
+  opacity: 0.92 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+.dark [data-armor-locked="true"] #order-entry-submit-button,
+.dark [data-armor-locked="true"] #order-entry-submit-button:disabled {
+  background-color: #1e293b !important;
+  color: #94a3b8 !important;
+  border: 1px solid #334155 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -110,7 +110,8 @@ const OrderEntryInterceptor = createInterceptor("OrderEntry", (Original, rawProp
 
   const dailyRealizedPnl = useMemo(() => {
     if (!Array.isArray(dailyStats) || dailyStats.length === 0) return 0;
-    const todayEntry = dailyStats.find((d) => String(d?.date ?? "").startsWith(todayKey)) ?? dailyStats[0];
+    const todayEntry =
+      dailyStats.find((d) => String(d?.date ?? "").startsWith(todayKey)) ?? dailyStats[0];
     return toFiniteNumber(todayEntry?.pnl) ?? 0;
   }, [dailyStats, todayKey]);
 
@@ -215,7 +216,7 @@ const OrderEntryInterceptor = createInterceptor("OrderEntry", (Original, rawProp
           updatedSnap.ledger.tradesUsed >= updatedSnap.config.maxDailyTrades.limit
         ) {
           toast.error(
-            `Impulse Armor engaged: ${updatedSnap.ledger.tradesUsed}/${updatedSnap.config.maxDailyTrades.limit} daily trades reached. Order entry is now locked.`,
+            `Impulse Armor engaged: ${updatedSnap.ledger.tradesUsed}/${updatedSnap.config.maxDailyTrades.limit} daily trades reached. Buy & Sell are now locked.`,
           );
         }
       }
@@ -232,11 +233,18 @@ const SubmitSectionInterceptor = createInterceptor(
   (Original, rawProps) => {
     const props = rawProps as unknown as SubmitSectionInterceptProps;
     const snap = useArmorStore();
-    const { config, evaluation } = snap;
+    const { config, ledger, orderContext } = snap;
 
-    // Refresh cooldown timer every 15s while an active cooldown or time-lock is ticking
+    const liveContext: ArmorOrderContext | null = orderContext
+      ? { ...orderContext, side: props.side, canTrade: props.canTrade }
+      : null;
+    const evaluation = evaluateArmorRules(config, ledger, liveContext);
+
     useEffect(() => {
-      if (evaluation.cooldownRemainingSec <= 0 && !(config.lockUntil && config.lockUntil > Date.now())) {
+      if (
+        evaluation.cooldownRemainingSec <= 0 &&
+        !(config.lockUntil && config.lockUntil > Date.now())
+      ) {
         return;
       }
       const timer = window.setInterval(() => {
@@ -264,20 +272,26 @@ const SubmitSectionInterceptor = createInterceptor(
         }
       : props;
 
-    const hasAnyRuleActive = evaluation.checks.some((c) => c.status !== "off");
+    const hasAnyRuleActive =
+      ledger.manualFrozen || evaluation.checks.some((c) => c.status !== "off");
     const tradesText =
       evaluation.tradesLimit !== null
         ? `${evaluation.tradesUsed}/${evaluation.tradesLimit}`
         : `${evaluation.tradesUsed}`;
 
     return (
-      <div className="w-full flex flex-col gap-2">
+      <div
+        className="w-full flex flex-col gap-2"
+        data-armor-locked={shouldBlockButton ? "true" : "false"}
+      >
         {hasAnyRuleActive && (
           <div
             className={`w-full rounded-md border px-2.5 py-2 text-[11px] leading-tight transition-colors ${
               evaluation.blocked
                 ? "border-red-300 dark:border-red-500/40 bg-red-50/90 dark:bg-red-950/30 text-red-800 dark:text-red-200"
-                : evaluation.isReduceOnlyExit && evaluation.tradesLimit !== null && evaluation.tradesUsed >= evaluation.tradesLimit
+                : evaluation.isReduceOnlyExit &&
+                    evaluation.tradesLimit !== null &&
+                    evaluation.tradesUsed >= evaluation.tradesLimit
                   ? "border-amber-300 dark:border-amber-500/40 bg-amber-50/90 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200"
                   : "border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-[#0D131F] text-slate-700 dark:text-slate-300"
             }`}
@@ -305,17 +319,21 @@ const SubmitSectionInterceptor = createInterceptor(
                   className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
                     evaluation.blocked
                       ? "text-red-700 dark:text-red-300"
-                      : evaluation.isReduceOnlyExit && evaluation.tradesLimit !== null && evaluation.tradesUsed >= evaluation.tradesLimit
+                      : evaluation.isReduceOnlyExit &&
+                          evaluation.tradesLimit !== null &&
+                          evaluation.tradesUsed >= evaluation.tradesLimit
                         ? "text-amber-700 dark:text-amber-300"
                         : "text-emerald-700 dark:text-emerald-400"
                   }`}
                 >
                   {evaluation.blocked
                     ? evaluation.hardLocked
-                      ? "LOCKED"
+                      ? "BUY & SELL LOCKED"
                       : "BLOCKED"
-                    : evaluation.isReduceOnlyExit && evaluation.tradesLimit !== null && evaluation.tradesUsed >= evaluation.tradesLimit
-                      ? "SAFE EXIT"
+                    : evaluation.isReduceOnlyExit &&
+                        evaluation.tradesLimit !== null &&
+                        evaluation.tradesUsed >= evaluation.tradesLimit
+                      ? "REDUCE-ONLY"
                       : "ARMED"}
                 </span>
                 <button
@@ -346,6 +364,6 @@ const SubmitSectionInterceptor = createInterceptor(
 export const impulseArmorPlugin: OrderlyPlugin = {
   id: "impulse-armor-risk-engine",
   name: "Impulse Armor Discipline Engine",
-  version: "1.0.0",
+  version: "1.1.0",
   interceptors: [OrderEntryInterceptor, SubmitSectionInterceptor],
 };
