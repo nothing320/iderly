@@ -23,12 +23,12 @@ import {
 const VALID_PREFIXES = ["/trading", "/armor", "/markets", "/portfolio", "/broker-setup"];
 
 function resolveInitialRoute(): string {
-  if (typeof window === "undefined") return "/trading";
+  if (typeof window === "undefined") return "/armor";
   const hash = window.location.hash.replace(/^#/, "");
   if (hash && VALID_PREFIXES.some((prefix) => hash.startsWith(prefix))) {
     return hash;
   }
-  return "/trading";
+  return "/armor";
 }
 
 export default function App() {
@@ -124,12 +124,17 @@ export default function App() {
         return;
       }
 
+      if (option.href.startsWith("/trading")) {
+        navigate("/trading");
+        return;
+      }
+
       if (option.href.startsWith("/broker-setup")) {
         navigate("/broker-setup");
         return;
       }
 
-      navigate("/trading");
+      navigate("/armor");
     },
     [navigate],
   );
@@ -137,13 +142,13 @@ export default function App() {
   const mainMenus = useMemo<MainNavItem[]>(
     () => [
       {
+        name: "Armor",
+        href: "/armor",
+      },
+      {
         name: "Trading",
         href: "/trading",
         activeHrefs: ["/trading", "/perp"],
-      },
-      {
-        name: "Armor",
-        href: "/armor",
       },
       {
         name: "Markets",

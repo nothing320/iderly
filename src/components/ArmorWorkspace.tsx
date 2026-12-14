@@ -24,6 +24,7 @@ import {
   ShieldOff,
   Snowflake,
   Target,
+  Terminal,
   TrendingDown,
   Unlock,
 } from "lucide-react";
@@ -320,9 +321,10 @@ export const ArmorWorkspace: React.FC<ArmorWorkspaceProps> = ({ onNavigate }) =>
               <button
                 type="button"
                 onClick={() => onNavigate("/trading")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-[#0B429C] hover:bg-[#093680] text-white transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold bg-[#0B429C] hover:bg-[#093680] text-white transition-colors whitespace-nowrap shadow-xs"
               >
-                Open Terminal
+                <Terminal className="w-3.5 h-3.5" />
+                Launch Terminal
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>

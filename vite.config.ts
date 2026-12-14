@@ -9,6 +9,18 @@ function orderlyUiSheetFixPlugin() {
   return {
     name: 'orderly-ui-sheet-fix',
     transform(code: string, id: string) {
+      if (id.includes('@orderly.network/net/dist/index')) {
+        if (!code.includes('console.error("public WebSocket error:", event)')) {
+          return null;
+        }
+        return {
+          code: code.replace(
+            'console.error("public WebSocket error:", event)',
+            'console.warn("public WebSocket reconnecting:", event)',
+          ),
+          map: null,
+        };
+      }
       if (!id.includes('@orderly.network/ui/dist/index')) {
         return null;
       }
@@ -101,6 +113,10 @@ export default defineConfig(() => {
         {
           find: /^use-sync-external-store\/shim(\/index\.js)?$/,
           replacement: path.resolve(__dirname, 'src/shims/use-sync-external-store-shim.ts'),
+        },
+        {
+          find: /^@amplitude\/analytics-browser$/,
+          replacement: path.resolve(__dirname, 'src/shims/amplitude-noop.ts'),
         },
       ],
     },
