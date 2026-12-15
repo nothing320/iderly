@@ -1,16 +1,22 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
   createChart,
   CandlestickSeries,
   HistogramSeries,
   ColorType,
+  LineStyle,
   type IChartApi,
+  type IPriceLine,
   type ISeriesApi,
   type CandlestickData,
   type HistogramData,
   type Time,
 } from "lightweight-charts";
-import { useTickerStream } from "@orderly.network/hooks";
+import {
+  useMarkPriceBySymbol,
+  usePositionStream,
+  useTickerStream,
+} from "@orderly.network/hooks";
 import {
   ORDERLY_REST_BASE,
   type DexNetworkId,
@@ -96,6 +102,15 @@ function getChartThemeOptions(theme: DexThemeMode) {
   };
 }
 
+function formatChartPrice(price: number): string {
+  if (!Number.isFinite(price)) return "--";
+  const abs = Math.abs(price);
+  if (abs >= 1000) return price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (abs >= 10) return price.toFixed(3);
+  if (abs >= 1) return price.toFixed(4);
+  return price.toFixed(6);
+}
+
 export const OrderlyKlineChart: React.FC<OrderlyKlineChartProps> = ({
   symbol,
   networkId,
@@ -105,9 +120,13 @@ export const OrderlyKlineChart: React.FC<OrderlyKlineChartProps> = ({
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null);
+  const markPriceLineRef = useRef<IPriceLine | null>(null);
+  const entryPriceLineRef = useRef<IPriceLine | null>(null);
   const lastCandleRef = useRef<CandlestickData<Time> | null>(null);
 
   const [interval, setIntervalOption] = useState<IntervalOption>(INTERVALS[2]);
+  const [showMarkLine, setShowMarkLine] = useState<boolean>(true);
+  const [showEntryLine, setShowEntryLine] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [ohlcPreview, setOhlcPreview] = useState<{
@@ -118,6 +137,45 @@ export const OrderlyKlineChart: React.FC<OrderlyKlineChartProps> = ({
   } | null>(null);
 
   const ticker = useTickerStream(symbol);
+  const markPriceFromHook = useMarkPriceBySymbol(symbol);
+  const [{ rows: positionRows }] = usePositionStream(symbol, {
+    includedPendingOrder: false,
+  });
+
+  const activePosition = useMemo(() => {
+    if (!Array.isArray(positionRows)) return null;
+    return (
+      positionRows.find(
+        (row) => row.symbol === symbol && Math.abs(Number(row.position_qty ?? 0)) > 0,
+      ) ?? null
+    );
+  }, [positionRows, symbol]);
+
+  const resolvedMarkPrice = useMemo(() => {
+    const hookVal = Number(markPriceFromHook);
+    if (Number.isFinite(hookVal) && hookVal > 0) return hookVal;
+    const tickerVal = Number(ticker?.mark_price);
+    if (Number.isFinite(tickerVal) && tickerVal > 0) return tickerVal;
+    const posVal = Number(activePosition?.mark_price);
+    if (Number.isFinite(posVal) && posVal > 0) return posVal;
+    return null;
+  }, [markPriceFromHook, ticker?.mark_price, activePosition?.mark_price]);
+
+  const positionQty = activePosition ? Number(activePosition.position_qty ?? 0) : 0;
+  const entryPrice = useMemo(() => {
+    if (!activePosition || Math.abs(positionQty) === 0) return null;
+    const avg = Number(activePosition.average_open_price);
+    return Number.isFinite(avg) && avg > 0 ? avg : null;
+  }, [activePosition, positionQty]);
+
+  const liveUnrealizedPnl = useMemo(() => {
+    if (entryPrice === null || Math.abs(positionQty) === 0) return null;
+    if (resolvedMarkPrice !== null) {
+      return positionQty * (resolvedMarkPrice - entryPrice);
+    }
+    const fallbackPnl = Number(activePosition?.unrealized_pnl);
+    return Number.isFinite(fallbackPnl) ? fallbackPnl : null;
+  }, [entryPrice, positionQty, resolvedMarkPrice, activePosition?.unrealized_pnl]);
 
   // Initialize lightweight-charts v5 once
   useEffect(() => {
@@ -181,6 +239,8 @@ export const OrderlyKlineChart: React.FC<OrderlyKlineChartProps> = ({
       chartRef.current = null;
       candleSeriesRef.current = null;
       volumeSeriesRef.current = null;
+      markPriceLineRef.current = null;
+      entryPriceLineRef.current = null;
     };
   }, []);
 
@@ -325,6 +385,82 @@ export const OrderlyKlineChart: React.FC<OrderlyKlineChartProps> = ({
     });
   }, [ticker, interval.seconds]);
 
+  // Sync live Mark Price horizontal reference line (Orderly PnL reference)
+  useEffect(() => {
+    const series = candleSeriesRef.current;
+    if (!series) return;
+
+    if (!showMarkLine || resolvedMarkPrice === null) {
+      if (markPriceLineRef.current) {
+        series.removePriceLine(markPriceLineRef.current);
+        markPriceLineRef.current = null;
+      }
+      return;
+    }
+
+    const lineColor = theme === "dark" ? "#F59E0B" : "#D97706";
+    const lineOptions = {
+      price: resolvedMarkPrice,
+      color: lineColor,
+      lineWidth: 1 as const,
+      lineStyle: LineStyle.Dashed,
+      axisLabelVisible: true,
+      title: "Mark",
+      axisLabelColor: lineColor,
+      axisLabelTextColor: "#FFFFFF",
+    };
+
+    if (!markPriceLineRef.current) {
+      markPriceLineRef.current = series.createPriceLine(lineOptions);
+    } else {
+      markPriceLineRef.current.applyOptions(lineOptions);
+    }
+  }, [resolvedMarkPrice, showMarkLine, theme]);
+
+  // Sync active Position Entry Price horizontal reference line
+  useEffect(() => {
+    const series = candleSeriesRef.current;
+    if (!series) return;
+
+    if (!showEntryLine || entryPrice === null || Math.abs(positionQty) === 0) {
+      if (entryPriceLineRef.current) {
+        series.removePriceLine(entryPriceLineRef.current);
+        entryPriceLineRef.current = null;
+      }
+      return;
+    }
+
+    const sideLabel = positionQty > 0 ? "Long Entry" : "Short Entry";
+    const pnlText =
+      liveUnrealizedPnl !== null
+        ? ` (${liveUnrealizedPnl >= 0 ? "+" : "-"}$${Math.abs(liveUnrealizedPnl).toFixed(2)})`
+        : "";
+    const lineColor = theme === "dark" ? "#3B82F6" : "#00329B";
+    const labelBg =
+      liveUnrealizedPnl !== null
+        ? liveUnrealizedPnl >= 0
+          ? "#15803D"
+          : "#DC2626"
+        : lineColor;
+
+    const lineOptions = {
+      price: entryPrice,
+      color: lineColor,
+      lineWidth: 2 as const,
+      lineStyle: LineStyle.Solid,
+      axisLabelVisible: true,
+      title: `${sideLabel}${pnlText}`,
+      axisLabelColor: labelBg,
+      axisLabelTextColor: "#FFFFFF",
+    };
+
+    if (!entryPriceLineRef.current) {
+      entryPriceLineRef.current = series.createPriceLine(lineOptions);
+    } else {
+      entryPriceLineRef.current.applyOptions(lineOptions);
+    }
+  }, [entryPrice, positionQty, liveUnrealizedPnl, showEntryLine, theme]);
+
   return (
     <div
       data-orderly-kline-chart="true"
@@ -350,24 +486,84 @@ export const OrderlyKlineChart: React.FC<OrderlyKlineChartProps> = ({
               </button>
             );
           })}
+
+          <span className="mx-1 h-4 w-px bg-slate-200 dark:bg-slate-700 shrink-0" />
+
+          <button
+            type="button"
+            onClick={() => setShowMarkLine((v) => !v)}
+            title="Toggle Mark Price line (used by Orderly for Unrealized PnL)"
+            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium rounded border transition-colors whitespace-nowrap shrink-0 ${
+              showMarkLine
+                ? "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                : "border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+            }`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+            Mark
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowEntryLine((v) => !v)}
+            title="Toggle active position Entry Price line"
+            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium rounded border transition-colors whitespace-nowrap shrink-0 ${
+              showEntryLine
+                ? "border-blue-500/35 bg-blue-500/10 text-[#00329B] dark:text-blue-300"
+                : "border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+            }`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+            Entry
+          </button>
         </div>
 
-        {ohlcPreview && (
-          <div className="hidden sm:flex items-center gap-3 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
-            <span>
-              O <span className="text-slate-900 dark:text-slate-200">{ohlcPreview.open}</span>
+        <div className="hidden sm:flex items-center gap-3 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+          {resolvedMarkPrice !== null && (
+            <span title="Mark Price (Unrealized PnL benchmark)">
+              Mark{" "}
+              <span className="text-amber-700 dark:text-amber-400 font-semibold">
+                {formatChartPrice(resolvedMarkPrice)}
+              </span>
             </span>
-            <span>
-              H <span className="text-emerald-700 dark:text-emerald-400">{ohlcPreview.high}</span>
+          )}
+          {entryPrice !== null && (
+            <span title="Position Average Entry Price">
+              Entry{" "}
+              <span className="text-[#00329B] dark:text-blue-300 font-semibold">
+                {formatChartPrice(entryPrice)}
+              </span>
+              {liveUnrealizedPnl !== null && (
+                <span
+                  className={`ml-1 font-semibold ${
+                    liveUnrealizedPnl >= 0
+                      ? "text-emerald-700 dark:text-emerald-400"
+                      : "text-red-600 dark:text-red-400"
+                  }`}
+                >
+                  ({liveUnrealizedPnl >= 0 ? "+" : "-"}$
+                  {Math.abs(liveUnrealizedPnl).toFixed(2)})
+                </span>
+              )}
             </span>
-            <span>
-              L <span className="text-red-600 dark:text-red-400">{ohlcPreview.low}</span>
-            </span>
-            <span>
-              C <span className="text-slate-900 dark:text-slate-100">{ohlcPreview.close}</span>
-            </span>
-          </div>
-        )}
+          )}
+          {ohlcPreview && (
+            <>
+              <span>
+                O <span className="text-slate-900 dark:text-slate-200">{ohlcPreview.open}</span>
+              </span>
+              <span>
+                H <span className="text-emerald-700 dark:text-emerald-400">{ohlcPreview.high}</span>
+              </span>
+              <span>
+                L <span className="text-red-600 dark:text-red-400">{ohlcPreview.low}</span>
+              </span>
+              <span>
+                C <span className="text-slate-900 dark:text-slate-100">{ohlcPreview.close}</span>
+              </span>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Canvas Viewport */}
